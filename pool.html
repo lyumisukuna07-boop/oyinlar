@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>8 Ball Pool</title>
+    <style>
+        body { margin: 0; background: #1b262c; color: white; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; overflow: hidden; }
+        .top { width: 320px; display: flex; justify-content: space-between; margin-bottom: 10px; font-weight: bold; }
+        .back { background: #0f4c75; border: none; color: white; padding: 6px 12px; border-radius: 8px; }
+        canvas { background: #1b5e20; border: 10px solid #4e342e; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+    </style>
+</head>
+<body>
+    <div class="top">
+        <button class="back" onclick="location.href='index.html'">⬅ Menyu</button>
+        <span>🎱 Ball: <b id="sc">0</b></span>
+    </div>
+    <canvas id="c" width="300" height="460"></canvas>
+    <script>
+        const c = document.getElementById('c'), ctx = c.getContext('2d');
+        let score = 0, drag = null;
+        const holes = [{x:10,y:10},{x:290,y:10},{x:10,y:230},{x:290,y:230},{x:10,y:450},{x:290,y:450}];
+        let balls = [
+            { x: 150, y: 360, vx: 0, vy: 0, color: '#ffffff', cue: true },
+            { x: 150, y: 140, vx: 0, vy: 0, color: '#fdd835' },
+            { x: 138, y: 120, vx: 0, vy: 0, color: '#e53935' },
+            { x: 162, y: 120, vx: 0, vy: 0, color: '#1e88e5' },
+            { x: 150, y: 100, vx: 0, vy: 0, color: '#111111' },
+            { x: 126, y: 100, vx: 0, vy: 0, color: '#8e24aa' },
+            { x: 174, y: 100, vx: 0, vy: 0, color: '#fb8c00' }
+        ];
+
+        c.onpointerdown = e => {
+            const r = c.getBoundingClientRect();
+            drag = { x: e.clientX - r.left, y: e.clientY - r.top };
+        };
+        c.onpointerup = e => {
+            if (!drag) return;
+            const r = c.getBoundingClientRect();
+            const ex = e.clientX - r.left, ey = e.clientY - r.top;
+            const cue = balls;
+            cue.vx = (drag.x - ex) * 0.12;
+            cue.vy = (drag.y - ey) * 0.12;
+            drag = null;
+        };
+
+        function loop() {
+            ctx.clearRect(0, 0, c.width, c.height);
+            holes.forEach(h => { ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(h.x, h.y, 16, 0, Math.PI*2); ctx.fill(); });
+
+            for (let i = 0; i < balls.length; i++) {
+                let b = balls[i];
+                if (b.dead) continue;
+                b.x += b.vx; b.y += b.vy;
+                b.vx *= 0.985; b.vy *= 0.985;
+                if (Math.abs(b.vx) < 0.05) b.vx = 0;
+                if (Math.abs(b.vy) < 0.05) b.vy = 0;
+
+                if (b.x < 12 || b.x > c.width - 12) { b.vx *= -0.9; b.x = Math.max(12, Math.min(c.width - 12, b.x)); }
+                if (b.y < 12 || b.y > c.height - 12) { b.vy *= -0.9; b.y = Math.max(12, Math.min(c.height - 12, b.y)); }
+
+                for (let j = i + 1; j < balls.length; j++) {
+                    let b2 = balls[j];
+                    if (b2.dead) continue;
+                    let dx = b2.x - b.x, dy = b2.y - b.y, dist = Math.hypot(dx, dy);
+                    if (dist < 22) {
+                        let nx = dx / dist, ny = dy / dist;
+                        let p = 2 * (b.vx * nx + b.vy * ny - b2.vx * nx - b2.vy * ny) / 2;
+                        b.vx -= p * nx; b.vy -= p * ny;
+                        b2.vx += p * nx; b2.vy += p * ny;
+                    }
+                }
+
+                holes.forEach(h => {
+                    if (Math.hypot(b.x - h.x, b.y - h.y) < 18) {
+                        if (b.cue) { b.x = 150; b.y = 360; b.vx = 0; b.vy = 0; }
+                        else { b.dead = true; score += 10; document.getElementById('sc').textContent = score; }
+                    }
+                });
+
+                ctx.fillStyle = b.color;
+                ctx.beginPath(); ctx.arc(b.x, b.y, 11, 0, Math.PI*2); ctx.fill();
+            }
+            requestAnimationFrame(loop);
+        }
+        loop();
+    </script>
+</body>
+</html>

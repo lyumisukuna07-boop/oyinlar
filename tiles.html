@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Magic Tiles 3</title>
+    <style>
+        body { margin: 0; background: #1a1a2e; color: white; font-family: sans-serif; overflow: hidden; text-align: center; }
+        .hud { position: fixed; top: 10px; width: 100%; display: flex; justify-content: space-around; z-index: 10; font-size: 20px; font-weight: bold; }
+        .back { background: #e94560; border: none; color: white; padding: 6px 12px; border-radius: 8px; }
+        canvas { display: block; margin: 0 auto; background: #16213e; }
+    </style>
+</head>
+<body>
+    <div class="hud">
+        <button class="back" onclick="location.href='index.html'">⬅ Menyu</button>
+        <span>Ball: <b id="score">0</b></span>
+    </div>
+    <canvas id="c"></canvas>
+    <script>
+        const c = document.getElementById('c'), ctx = c.getContext('2d');
+        c.width = Math.min(window.innerWidth, 400); c.height = window.innerHeight;
+        const cols = 4, w = c.width / cols, h = 140;
+        let tiles = [], score = 0, speed = 4, over = false;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const freqs = [261.6, 293.7, 329.6, 392.0, 440.0, 523.3];
+
+        function beep() {
+            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.frequency.value = freqs[Math.floor(Math.random()*freqs.length)];
+            o.connect(g); g.connect(audioCtx.destination); o.start();
+            g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+            o.stop(audioCtx.currentTime + 0.3);
+        }
+
+        function addTile(y) { tiles.push({ col: Math.floor(Math.random()*cols), y: y, hit: false }); }
+        for(let i=0; i<5; i++) addTile(-i*h);
+
+        c.onpointerdown = e => {
+            if(over) { location.reload(); return; }
+            const rect = c.getBoundingClientRect();
+            const x = e.clientX - rect.left, y = e.clientY - rect.top;
+            const col = Math.floor(x / w);
+            for(let t of tiles) {
+                if(!t.hit && t.col === col && y >= t.y && y <= t.y + h) {
+                    t.hit = true; score++; speed += 0.08;
+                    document.getElementById('score').textContent = score;
+                    beep(); return;
+                }
+            }
+        };
+
+        function loop() {
+            if(over) return;
+            ctx.clearRect(0,0,c.width,c.height);
+            for(let i=1; i<cols; i++) { ctx.strokeStyle='#0f3460'; ctx.beginPath(); ctx.moveTo(i*w,0); ctx.lineTo(i*w,c.height); ctx.stroke(); }
+            tiles.forEach(t => {
+                t.y += speed;
+                ctx.fillStyle = t.hit ? '#2a2a4a' : '#00d2ff';
+                ctx.fillRect(t.col*w + 2, t.y, w - 4, h - 2);
+                if(!t.hit && t.y + h > c.height) { over = true; alert("O'yin tugadi! Ball: " + score); location.reload(); }
+            });
+            if(tiles[tiles.length-1].y > 0) addTile(tiles[tiles.length-1].y - h);
+            requestAnimationFrame(loop);
+        }
+        loop();
+    </script>
+</body>
+</html>

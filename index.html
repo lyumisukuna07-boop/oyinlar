@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>O'yinlar markazi</title>
+    <script src="https://telegram.org"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #141e30, #243b55);
+            color: white;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        h2 { margin: 35px 0 20px; text-align: center; font-size: 22px; }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            width: 100%;
+            max-width: 400px;
+        }
+        .btn {
+            padding: 18px 10px;
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+            border: 1px solid rgba(46, 166, 255, 0.5);
+            border-radius: 16px;
+            font-size: 15px;
+            font-weight: bold;
+            text-align: center;
+            cursor: pointer;
+        }
+        .btn:active { transform: scale(0.95); background: rgba(46, 166, 255, 0.25); }
+        .btn.mk {
+            background: linear-gradient(45deg, #b71c1c, #e53935);
+            border-color: #ff8a80;
+            grid-column: span 2;
+            font-size: 17px;
+        }
+        #soundBtn {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: rgba(255,255,255,0.15);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+
+    <button id="soundBtn" onclick="toggleMusic()">🔊</button>
+    <audio id="bgMusic"></audio>
+
+    <h2>O'yinni tanlang 🎮</h2>
+
+    <div class="grid">
+        <button class="btn mk" onclick="startGame('umk3.html')">🔥 Ultimate Mortal Kombat 3</button>
+        <button class="btn" onclick="startGame('seabattle.html')">🚢 Sea Battle 2</button>
+        <button class="btn" onclick="startGame('worms.html')">🐍 Worms Zone</button>
+        <button class="btn" onclick="startGame('tiles.html')">🎹 Magic Tiles 3</button>
+        <button class="btn" onclick="startGame('piano.html')">🎼 Real Piano</button>
+        <button class="btn" onclick="startGame('checkers.html')">🏁 Checkers</button>
+        <button class="btn" onclick="startGame('pool.html')">🎱 8 Ball Pool</button>
+        <button class="btn" onclick="startGame('marble.html')">🔮 Marble Triple</button>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        const playlist = ['music1.mp3', 'music2.mp3'];
+        let trackIdx = Math.floor(Math.random() * playlist.length);
+        const music = document.getElementById('bgMusic');
+        const soundBtn = document.getElementById('soundBtn');
+        let isPlaying = false;
+
+        music.src = playlist[trackIdx];
+        music.onended = () => {
+            trackIdx = (trackIdx + 1) % playlist.length;
+            music.src = playlist[trackIdx];
+            music.play();
+        };
+
+        window.addEventListener('load', () => {
+            music.play().then(() => {
+                isPlaying = true;
+                soundBtn.textContent = '🔊';
+            }).catch(() => {
+                soundBtn.textContent = '🔇';
+                document.body.addEventListener('click', () => {
+                    music.play();
+                    isPlaying = true;
+                    soundBtn.textContent = '🔊';
+                }, { once: true });
+            });
+        });
+
+        function toggleMusic() {
+            if (isPlaying) {
+                music.pause();
+                soundBtn.textContent = '🔇';
+            } else {
+                music.play();
+                soundBtn.textContent = '🔊';
+            }
+            isPlaying = !isPlaying;
+        }
+
+        function startGame(url) {
+            music.pause();
+            music.currentTime = 0;
+            window.location.href = url;
+        }
+    </script>
+</body>
+</html>

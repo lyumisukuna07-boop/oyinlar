@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Real Piano</title>
+    <style>
+        body { margin: 0; background: #111; color: white; font-family: sans-serif; display: flex; flex-direction: column; height: 100vh; }
+        .top { padding: 15px; display: flex; justify-content: space-between; align-items: center; background: #222; }
+        .back { background: #2ea6ff; border: none; color: white; padding: 8px 14px; border-radius: 8px; font-weight: bold; }
+        .piano { display: flex; flex: 1; padding: 10px; gap: 4px; }
+        .key { flex: 1; background: white; border-radius: 0 0 10px 10px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 20px; color: #333; font-weight: bold; user-select: none; }
+        .key:active { background: #ccc; transform: translateY(2px); }
+    </style>
+</head>
+<body>
+    <div class="top">
+        <button class="back" onclick="location.href='index.html'">⬅ Menyu</button>
+        <span>🎼 Real Piano</span>
+    </div>
+    <div class="piano" id="piano"></div>
+    <script>
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = [
+            { name: 'Do', freq: 261.63 }, { name: 'Re', freq: 293.66 },
+            { name: 'Mi', freq: 329.63 }, { name: 'Fa', freq: 349.23 },
+            { name: 'Sol', freq: 392.00 }, { name: 'Lya', freq: 440.00 },
+            { name: 'Si', freq: 493.88 }, { name: 'Do2', freq: 523.25 }
+        ];
+        const piano = document.getElementById('piano');
+        notes.forEach(n => {
+            const k = document.createElement('div');
+            k.className = 'key';
+            k.textContent = n.name;
+            k.onpointerdown = () => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.frequency.value = n.freq;
+                osc.type = 'triangle';
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.8);
+                osc.stop(ctx.currentTime + 0.8);
+            };
+            piano.appendChild(k);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Checkers</title>
+    <style>
+        body { margin: 0; background: #2c1e16; color: white; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; }
+        .top { width: 100%; max-width: 340px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .back { background: #d84315; border: none; color: white; padding: 8px 14px; border-radius: 8px; font-weight: bold; }
+        .board { display: grid; grid-template-columns: repeat(8, 1fr); width: 320px; height: 320px; border: 4px solid #5d4037; }
+        .cell { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
+        .dark { background: #6d4c41; }
+        .light { background: #d7ccc8; }
+        .piece { width: 30px; height: 30px; border-radius: 50%; box-shadow: 0 3px 5px rgba(0,0,0,0.5); }
+        .p1 { background: #f5f5f5; border: 2px solid #bdbdbd; }
+        .p2 { background: #d32f2f; border: 2px solid #b71c1c; }
+        .sel { outline: 3px solid #ffeb3b; }
+    </style>
+</head>
+<body>
+    <div class="top">
+        <button class="back" onclick="location.href='index.html'">⬅ Menyu</button>
+        <span id="turn">Sizning yurishingiz (Oq)</span>
+    </div>
+    <div class="board" id="board"></div>
+    <script>
+        const boardEl = document.getElementById('board');
+        let grid = Array(8).fill().map(() => Array(8).fill(0));
+        let sel = null;
+
+        for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+                if ((r + c) % 2 === 1) {
+                    if (r < 3) grid[r][c] = 2;
+                    if (r > 4) grid[r][c] = 1;
+                }
+            }
+        }
+
+        function draw() {
+            boardEl.innerHTML = '';
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell ' + ((r + c) % 2 === 1 ? 'dark' : 'light');
+                    if (grid[r][c] !== 0) {
+                        const p = document.createElement('div');
+                        p.className = 'piece ' + (grid[r][c] === 1 ? 'p1' : 'p2');
+                        if (sel && sel.r === r && sel.c === c) p.classList.add('sel');
+                        cell.appendChild(p);
+                    }
+                    cell.onclick = () => clickCell(r, c);
+                    boardEl.appendChild(cell);
+                }
+            }
+        }
+
+        function clickCell(r, c) {
+            if (grid[r][c] === 1) { sel = { r, c }; draw(); return; }
+            if (sel && grid[r][c] === 0 && (r + c) % 2 === 1) {
+                let dr = r - sel.r, dc = Math.abs(c - sel.c);
+                if (dr === -1 && dc === 1) {
+                    grid[r][c] = 1; grid[sel.r][sel.c] = 0; sel = null; draw(); setTimeout(botMove, 400);
+                } else if (dr === -2 && dc === 2) {
+                    let mr = (r + sel.r) / 2, mc = (c + sel.c) / 2;
+                    if (grid[mr][mc] === 2) {
+                        grid[r][c] = 1; grid[sel.r][sel.c] = 0; grid[mr][mc] = 0; sel = null; draw(); setTimeout(botMove, 400);
+                    }
+                }
+            }
+        }
+
+        function botMove() {
+            let moves = [];
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    if (grid[r][c] === 2) {
+                        for (let dc of [-1, 1]) {
+                            if (r + 2 < 8 && c + dc*2 >= 0 && c + dc*2 < 8 && grid[r+1][c+dc] === 1 && grid[r+2][c+dc*2] === 0) {
+                                grid[r+2][c+dc*2] = 2; grid[r][c] = 0; grid[r+1][c+dc] = 0; draw(); return;
+                            }
+                            if (r + 1 < 8 && c + dc >= 0 && c + dc < 8 && grid[r+1][c+dc] === 0) {
+                                moves.push({ fr: r, fc: c, tr: r + 1, tc: c + dc });
+                            }
+                        }
+                    }
+                }
+            }
+            if (moves.length > 0) {
+                let m = moves[Math.floor(Math.random() * moves.length)];
+                grid[m.tr][m.tc] = 2; grid[m.fr][m.fc] = 0; draw();
+            }
+        }
+        draw();
+    </script>
+</body>
+</html>
