@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>O'yinlar markazi</title>
-    <script src="https://telegram.org"></script>
     <style>
         body {
             background: linear-gradient(135deg, #141e30, #243b55);
@@ -26,7 +25,9 @@
             width: 100%;
             max-width: 400px;
         }
-        .btn {
+        a.btn {
+            display: block;
+            text-decoration: none;
             padding: 18px 10px;
             background: rgba(255, 255, 255, 0.08);
             color: white;
@@ -35,10 +36,9 @@
             font-size: 15px;
             font-weight: bold;
             text-align: center;
-            cursor: pointer;
         }
-        .btn:active { transform: scale(0.95); background: rgba(46, 166, 255, 0.25); }
-        .btn.mk {
+        a.btn:active { transform: scale(0.95); background: rgba(46, 166, 255, 0.25); }
+        a.btn.mk {
             background: linear-gradient(45deg, #b71c1c, #e53935);
             border-color: #ff8a80;
             grid-column: span 2;
@@ -65,20 +65,17 @@
     <h2>O'yinni tanlang 🎮</h2>
 
     <div class="grid">
-        <button class="btn mk" onclick="startGame('umk3.html')">🔥 Ultimate Mortal Kombat 3</button>
-        <button class="btn" onclick="startGame('seabattle.html')">🚢 Sea Battle 2</button>
-        <button class="btn" onclick="startGame('worms.html')">🐍 Worms Zone</button>
-        <button class="btn" onclick="startGame('tiles.html')">🎹 Magic Tiles 3</button>
-        <button class="btn" onclick="startGame('piano.html')">🎼 Real Piano</button>
-        <button class="btn" onclick="startGame('checkers.html')">🏁 Checkers</button>
-        <button class="btn" onclick="startGame('pool.html')">🎱 8 Ball Pool</button>
-        <button class="btn" onclick="startGame('marble.html')">🔮 Marble Triple</button>
+        <a class="btn mk" href="umk3.html">🔥 Ultimate Mortal Kombat 3</a>
+        <a class="btn" href="seabattle.html">🚢 Sea Battle 2</a>
+        <a class="btn" href="worms.html">🐍 Worms Zone</a>
+        <a class="btn" href="tiles.html">🎹 Magic Tiles 3</a>
+        <a class="btn" href="piano.html">🎼 Real Piano</a>
+        <a class="btn" href="checkers.html">🏁 Checkers</a>
+        <a class="btn" href="pool.html">🎱 8 Ball Pool</a>
+        <a class="btn" href="marble.html">🔮 Marble Triple</a>
     </div>
 
     <script>
-        const tg = window.Telegram.WebApp;
-        tg.expand();
-
         const playlist = ['music1.mp3', 'music2.mp3'];
         let trackIdx = Math.floor(Math.random() * playlist.length);
         const music = document.getElementById('bgMusic');
@@ -115,12 +112,6 @@
                 soundBtn.textContent = '🔊';
             }
             isPlaying = !isPlaying;
-        }
-
-        function startGame(url) {
-            music.pause();
-            music.currentTime = 0;
-            window.location.href = url;
         }
     </script>
 </body>
